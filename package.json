@@ -22,7 +22,9 @@
     "test:lighthouse:custom": "cross-env playwright test tests/lighthouse-simple.spec.ts",
     "test:performance": "playwright test tests/performance.spec.ts",
     "report": "playwright show-report",
-    "report:lighthouse": "npx ts-node scripts/generateLighthouseReport.ts"
+    "report:lighthouse": "npx ts-node scripts/generateLighthouseReport.ts",
+    "test:performance:dev": "cross-env LOGIN_URL=https://trunk-qa.elixirlab.net/web/tango STAGING_URL=https://trunk-qa.elixirlab.net/elixir/default/dashboard playwright test tests/Performance.spec.ts",
+    "test:performance:staging": "cross-env LOGIN_URL=https://dev-stage1.elixirlab.net/web/tango STAGING_URL=https://dev-stage1.elixirlab.net/elixir/default/dashboard playwright test tests/Performance.spec.ts"
   },
   "keywords": [
     "playwright",

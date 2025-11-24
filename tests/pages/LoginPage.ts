@@ -12,8 +12,8 @@ export class LoginPage extends BasePage {
   readonly usernameInput = '[id="_58_login"]';
   readonly passwordInput = '[id="_58_password"]';
   readonly loginButton = 'button[type="submit"]';
-  readonly workspacesetting = '[name="Settings"]';
-  readonly workspace = '[xpath="//span[normalize-space()=\'Workspace\']"]';
+  // readonly settingsIcon = '#settings-svg';
+  // readonly workspaceLink = 'text=Workspace';
   constructor(page: Page) {
     super(page);
   }
@@ -25,8 +25,8 @@ export class LoginPage extends BasePage {
     await this.page.waitForURL('**/dashboard');
     await this.page.waitForLoadState('load');
     await this.page.waitForTimeout(3000);
-    await this.page.click(this.workspacesetting);
-    await this.page.click(this.workspace);
+    // await this.page.click(this.settingsIcon);
+    // await this.page.click(this.workspaceLink);
   }
 
   async isLoginFormVisible(): Promise<boolean> {

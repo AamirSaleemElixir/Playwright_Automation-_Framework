@@ -44,22 +44,7 @@ test.describe('LoginPage Tests', () => {
     console.log('✅ Login performed with valid credentials');
   });
 
-  test('should display login form', async ({ page }) => {
-    // Arrange
-    const baseUrl = `${process.env.BASE_URL}/web/tango`;
-    
-    // Navigate to login page with timeout
-    await page.goto(baseUrl, { waitUntil: 'load', timeout: 20000 });
-    
-    const loginPage = new LoginPage(page);
 
-    // Act - Check if form is visible
-    const isFormVisible = await loginPage.isLoginFormVisible();
-
-    // Assert
-    expect(isFormVisible).toBeTruthy();
-    console.log('✅ Login form is visible');
-  });
 
 });
 

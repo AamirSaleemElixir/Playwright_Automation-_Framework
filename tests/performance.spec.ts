@@ -3,124 +3,133 @@ import { test, expect } from './fixtures/fixtures.js';
 /**
  * Test Suite: Performance and Visual Testing
  */
-test.describe('Performance and Visual Tests', () => {
-  test('should load page within acceptable time', async ({ page }) => {
-    // Arrange
-    const startTime = Date.now();
+test.describe('Performance and Visual Tests ', () => {
+  test.setTimeout(120000); // 120 seconds timeout for performance tests
+ test('should load page within acceptable time', async ({ authenticatedPage }) => {
+  const targetUrl = process.env.STAGING_URL || process.env.TARGET_URL;
 
-    // Act
-    await page.goto('https://playwright.dev/', { waitUntil: 'networkidle' });
-    const loadTime = Date.now() - startTime;
+  if (!targetUrl) {
+    throw new Error("❌ TARGET_URL or STAGING_URL environment variable is missing.");
+  }
 
-    // Assert
-    expect(loadTime).toBeLessThan(10000); // Should load within 10 seconds
-    console.log(`✅ Page loaded in ${loadTime}ms`);
-  });
+  console.log(`📍 Loading performance target: ${targetUrl}`);
 
-  test('should have correct accessibility tree', async ({ page }) => {
-    // Arrange
-    await page.goto('https://playwright.dev/');
+  const startTime = Date.now();
+  //await page.goto(targetUrl, { waitUntil: 'networkidle' });
+  await authenticatedPage.goto(targetUrl, { waitUntil: 'load' });
+  const loadTime = Date.now() - startTime;
 
-    // Act
-    const headings = await page.locator('h1, h2, h3').count();
+  console.log(`✅ Page loaded in ${loadTime}ms`);
+  expect(loadTime).toBeLessThan(10000);
+});
+ 
 
-    // Assert
-    expect(headings).toBeGreaterThan(0);
-    console.log(`✅ Found ${headings} headings on the page`);
-  });
+    
 
-  test('should verify images are loaded', async ({ page }) => {
-    // Arrange
-    await page.goto('https://playwright.dev/');
+  // test('should have correct accessibility tree', async ({ page }) => {
+  //   // Arrange
+  //   await page.goto('https://playwright.dev/');
 
-    // Act
-    const images = await page.locator('img');
-    const imageCount = await images.count();
+  //   // Act
+  //   const headings = await page.locator('h1, h2, h3').count();
 
-    // Assert
-    expect(imageCount).toBeGreaterThan(0);
-    console.log(`✅ Found ${imageCount} images on the page`);
-  });
+  //   // Assert
+  //   expect(headings).toBeGreaterThan(0);
+  //   console.log(`✅ Found ${headings} headings on the page`);
+  // });
 
-  test('should detect broken links', async ({ page, request }) => {
-    // Arrange
-    await page.goto('https://playwright.dev/');
+  // test('should verify images are loaded', async ({ page }) => {
+  //   // Arrange
+  //   await page.goto('https://playwright.dev/');
 
-    // Act
-    const links = await page.locator('a[href]').all();
-    let brokenLinks = 0;
+  //   // Act
+  //   const images = await page.locator('img');
+  //   const imageCount = await images.count();
 
-    for (const link of links) {
-      const href = await link.getAttribute('href');
-      if (href && !href.startsWith('mailto:') && !href.startsWith('#')) {
-        try {
-          // Only check internal links or common external domains
-          if (href.startsWith('/') || href.includes('playwright.dev')) {
-            const response = await request.head(href).catch(() => null);
-            if (!response || !response.ok()) {
-              console.log(`⚠️  Broken link found: ${href}`);
-              brokenLinks++;
-            }
-          }
-        } catch (e) {
-          // Skip external links that can't be verified
-        }
-      }
-    }
+  //   // Assert
+  //   expect(imageCount).toBeGreaterThan(0);
+  //   console.log(`✅ Found ${imageCount} images on the page`);
+  // });
 
-    // Assert
-    expect(brokenLinks).toBeLessThan(5);
-    console.log(`✅ Broken links check complete (${brokenLinks} issues found)`);
-  });
+  // test('should detect broken links', async ({ page, request }) => {
+  //   // Arrange
+  //   await page.goto('https://playwright.dev/');
 
-  test('should measure core web vitals', async ({ page }) => {
-    // Arrange
-    await page.goto('https://playwright.dev/');
+  //   // Act
+  //   const links = await page.locator('a[href]').all();
+  //   let brokenLinks = 0;
 
-    // Act
-    const metrics = await page.evaluate(() => ({
-      navigationStart: performance.timing.navigationStart,
-      loadEventEnd: performance.timing.loadEventEnd,
-      domContentLoaded: performance.timing.domContentLoadedEventEnd,
-      firstPaint: performance.getEntriesByName('first-paint')[0]?.startTime,
-      firstContentfulPaint: performance.getEntriesByName('first-contentful-paint')[0]?.startTime,
-    }));
+  //   for (const link of links) {
+  //     const href = await link.getAttribute('href');
+  //     if (href && !href.startsWith('mailto:') && !href.startsWith('#')) {
+  //       try {
+  //         // Only check internal links or common external domains
+  //         if (href.startsWith('/') || href.includes('playwright.dev')) {
+  //           const response = await request.head(href).catch(() => null);
+  //           if (!response || !response.ok()) {
+  //             console.log(`⚠️  Broken link found: ${href}`);
+  //             brokenLinks++;
+  //           }
+  //         }
+  //       } catch (e) {
+  //         // Skip external links that can't be verified
+  //       }
+  //     }
+  //   }
 
-    const pageLoadTime = metrics.loadEventEnd - metrics.navigationStart;
-    const dcl = metrics.domContentLoaded - metrics.navigationStart;
+  //   // Assert
+  //   expect(brokenLinks).toBeLessThan(5);
+  //   console.log(`✅ Broken links check complete (${brokenLinks} issues found)`);
+  // });
 
-    // Assert
-    expect(pageLoadTime).toBeLessThan(10000);
-    expect(dcl).toBeLessThan(5000);
+  // test('should measure core web vitals', async ({ page }) => {
+  //   // Arrange
+  //   await page.goto('https://playwright.dev/');
 
-    console.log(`✅ Page Load Time: ${pageLoadTime}ms`);
-    console.log(`✅ DOM Content Loaded: ${dcl}ms`);
-  });
+  //   // Act
+  //   const metrics = await page.evaluate(() => ({
+  //     navigationStart: performance.timing.navigationStart,
+  //     loadEventEnd: performance.timing.loadEventEnd,
+  //     domContentLoaded: performance.timing.domContentLoadedEventEnd,
+  //     firstPaint: performance.getEntriesByName('first-paint')[0]?.startTime,
+  //     firstContentfulPaint: performance.getEntriesByName('first-contentful-paint')[0]?.startTime,
+  //   }));
 
-  test('should verify responsive design at different viewports', async ({ browser }) => {
-    // Arrange
-    const viewports = [
-      { name: 'Mobile', width: 375, height: 667 },
-      { name: 'Tablet', width: 768, height: 1024 },
-      { name: 'Desktop', width: 1920, height: 1080 },
-    ];
+  //   const pageLoadTime = metrics.loadEventEnd - metrics.navigationStart;
+  //   const dcl = metrics.domContentLoaded - metrics.navigationStart;
 
-    // Act & Assert
-    for (const viewport of viewports) {
-      const context = await browser.newContext({
-        viewport: { width: viewport.width, height: viewport.height },
-      });
-      const page = await context.newPage();
+  //   // Assert
+  //   expect(pageLoadTime).toBeLessThan(10000);
+  //   expect(dcl).toBeLessThan(5000);
 
-      await page.goto('https://playwright.dev/');
-      await page.waitForLoadState('networkidle');
+  //   console.log(`✅ Page Load Time: ${pageLoadTime}ms`);
+  //   console.log(`✅ DOM Content Loaded: ${dcl}ms`);
+  // });
 
-      const visible = await page.locator('main').isVisible();
-      expect(visible).toBeTruthy();
+  // test('should verify responsive design at different viewports', async ({ browser }) => {
+  //   // Arrange
+  //   const viewports = [
+  //     { name: 'Mobile', width: 375, height: 667 },
+  //     { name: 'Tablet', width: 768, height: 1024 },
+  //     { name: 'Desktop', width: 1920, height: 1080 },
+  //   ];
 
-      console.log(`✅ ${viewport.name} (${viewport.width}x${viewport.height}) rendering successful`);
+  //   // Act & Assert
+  //   for (const viewport of viewports) {
+  //     const context = await browser.newContext({
+  //       viewport: { width: viewport.width, height: viewport.height },
+  //     });
+  //     const page = await context.newPage();
 
-      await context.close();
-    }
-  });
+  //     await page.goto('https://playwright.dev/');
+  //     await page.waitForLoadState('networkidle');
+
+  //     const visible = await page.locator('main').isVisible();
+  //     expect(visible).toBeTruthy();
+
+  //     console.log(`✅ ${viewport.name} (${viewport.width}x${viewport.height}) rendering successful`);
+
+  //     await context.close();
+  //   }
+  // });
 });

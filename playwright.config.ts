@@ -86,10 +86,10 @@ export default defineConfig({
         launchArgs: ['--disable-blink-features=AutomationControlled'],
       },
     },
-    {
-          timeout: 60000, // Increase to 60 seconds (or more)
-          // ... other configurations
-        },
+    // {
+    //       timeout: 60000, // Increase to 60 seconds (or more)
+    //       // ... other configurations
+    //     },
 
    // {
      // name: 'firefox',
